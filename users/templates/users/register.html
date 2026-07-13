@@ -1,67 +1,43 @@
 {% extends 'food/base.html' %}
+{% load crispy_forms_tags %}
 
 {% block body %}
-
-<div class="container mt-5">
-
+<div class="container py-5 animate-fade-in text-dark">
     <div class="row justify-content-center">
-
-        <div class="col-md-6">
-
-            <div class="card shadow p-4">
-
-                <h2 class="text-center mb-4">
-                    Create Account
-                </h2>
+        <div class="col-md-6 col-lg-5">
+            <div class="glass-card p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-user-plus text-danger fs-1 mb-2"></i>
+                    <h2 class="fw-bold text-dark m-0">Create Account</h2>
+                    <p class="text-muted-custom mt-1">Get started with a free account today.</p>
+                </div>
 
                 <form method="POST">
-
                     {% csrf_token %}
-
-                    {{ form.as_p }}
-
-                    <div class="d-grid mt-3">
-                        <button type="submit"
-                                class="btn btn-success">
-                            Register
-                        </button>
-                    </div>
-
+                    {{ form|crispy }}
+                    
+                    <button type="submit" class="btn btn-accent w-100 py-3 rounded-3 mt-4">
+                        Sign Up
+                    </button>
                 </form>
 
-                <hr>
+                <div class="text-center my-4 position-relative">
+                    <hr class="border-secondary opacity-15">
+                    <span class="position-absolute top-50 start-50 translate-middle bg-white px-3 text-muted" style="background-color: var(--bg-secondary) !important;">or</span>
+                </div>
 
-                <p class="text-center">
-                    Already have an account?
-                    <a href="{% url 'login' %}">
-                        Login Here
-                    </a>
+                <!-- Google OAuth Registration Button -->
+                <a href="{% url 'google_login' %}" class="btn btn-outline-secondary w-100 py-3 rounded-3 d-flex align-items-center justify-content-center gap-2 mb-3">
+                    <i class="fa-brands fa-google text-danger fs-5"></i>
+                    <span class="fw-semibold">Continue with Google</span>
+                </a>
+
+                <p class="text-center text-muted-custom mt-4 mb-0">
+                    Already have an account? 
+                    <a href="{% url 'login' %}" class="text-danger fw-semibold text-decoration-none">Login Here</a>
                 </p>
-
             </div>
-
         </div>
-
     </div>
-
 </div>
-
 {% endblock %}
-
-<!--
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <form method="POST">
-        {%csrf_token%}
-        {{form}}
-        <button type="submit">register</button>
-    </form>
-</body>
-</html>
--->

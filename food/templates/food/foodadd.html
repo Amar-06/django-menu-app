@@ -1,58 +1,30 @@
 {% extends 'food/base.html' %}
+{% load crispy_forms_tags %}
 
 {% block body %}
-
-<div class="container mt-5">
-
+<div class="container py-5 animate-fade-in text-dark">
     <div class="row justify-content-center">
-
-        <div class="col-md-6">
-
-            <div class="card shadow-lg border-0 rounded-4">
-
-                <div class="card-header bg-success text-white text-center">
-                    <h2>Add New Dish</h2>
+        <div class="col-md-8 col-lg-6">
+            <div class="glass-card p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-pizza-slice text-danger fs-1 mb-2"></i>
+                    <h2 class="fw-bold text-dark m-0">Add New Dish</h2>
+                    <p class="text-muted-custom mt-1">Create a new available item for the menu catalog.</p>
                 </div>
 
-                <div class="card-body p-4">
-
-                    <form method="POST">
-
-                        {% csrf_token %}
-
-                        {{ form.as_p }}
-
-                        <div class="d-grid mt-4">
-
-                            <button type="submit"
-                                    class="btn btn-success btn-lg">
-                                🍽 Add Dish
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
+                <form method="POST">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    
+                    <button type="submit" class="btn btn-accent w-100 py-3 rounded-3 mt-4">
+                        <i class="fa-solid fa-plus me-1"></i>Add Dish
+                    </button>
+                    <a href="{% url 'food:Food_List' %}" class="btn btn-outline-secondary w-100 py-3 rounded-3 mt-2">
+                        Cancel
+                    </a>
+                </form>
             </div>
-
         </div>
-
     </div>
-
 </div>
-
 {% endblock %}
-
-<!--
-
-<h1>Add New Dish</h1>
-
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <input type="submit" value="Save">
-</form>
-
--->

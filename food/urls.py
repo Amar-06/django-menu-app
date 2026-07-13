@@ -42,4 +42,17 @@ urlpatterns = [
     path('delete/<int:pk>/',
          views.delete_food,
          name='delete_food'),
+
+    # Ratings & Reviews
+    path('review/<int:pk>/add/',
+         views.add_review,
+         name='add_review'),
+
+    # Wishlist
+    path('wishlist/',
+         views.wishlist_detail,
+         name='wishlist_detail'),
+    path('wishlist/toggle/<int:pk>/',
+         views.toggle_wishlist,
+         name='toggle_wishlist'),
 ]

@@ -1,0 +1,213 @@
+{% extends 'food/base.html' %}
+
+{% block body %}
+<div class="dashboard-layout animate-fade-in text-dark">
+    <!-- Sidebar Navigation -->
+    <div class="sidebar d-none d-md-block">
+        <h5 class="fw-bold mb-4 text-danger px-3"><i class="fa-solid fa-gauge me-2"></i>Dashboard</h5>
+        <a href="{% url 'dashboard:admin_dashboard' %}" class="sidebar-link active">
+            <i class="fa-solid fa-chart-line"></i>Overview
+        </a>
+        <a href="{% url 'orders:export_orders_excel' %}" class="sidebar-link">
+            <i class="fa-solid fa-file-excel"></i>Export Orders
+        </a>
+        <a href="{% url 'food:add_food' %}" class="sidebar-link">
+            <i class="fa-solid fa-circle-plus"></i>Add Menu Item
+        </a>
+        <a href="{% url 'food:Food_List' %}" class="sidebar-link">
+            <i class="fa-solid fa-shop"></i>View Store
+        </a>
+    </div>
+
+    <!-- Dashboard Content Area -->
+    <div class="dashboard-content text-dark">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h1 class="fw-bold m-0 text-dark">Overview & Analytics</h1>
+                <p class="text-muted m-0">Real-time indicators of sales and operational statistics.</p>
+            </div>
+            <a href="{% url 'orders:export_orders_excel' %}" class="btn btn-accent px-4 py-2">
+                <i class="fa-solid fa-file-excel me-2"></i>Download Excel Report
+            </a>
+        </div>
+
+        <!-- Metric Aggregate Cards -->
+        <div class="row g-4 mb-5">
+            <!-- Revenue -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="glass-card p-4 d-flex align-items-center">
+                    <div class="bg-success bg-opacity-10 p-3 rounded-3 me-3 text-success">
+                        <i class="fa-solid fa-dollar-sign fs-3"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted fs-6 d-block">Total Revenue</span>
+                        <h3 class="fw-bold text-dark m-0">${{ total_sales }}</h3>
+                    </div>
+                </div>
+            </div>
+            <!-- Orders -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="glass-card p-4 d-flex align-items-center">
+                    <div class="bg-danger bg-opacity-10 p-3 rounded-3 me-3 text-danger">
+                        <i class="fa-solid fa-truck fs-3"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted fs-6 d-block">Total Orders</span>
+                        <h3 class="fw-bold text-dark m-0">{{ total_orders }}</h3>
+                    </div>
+                </div>
+            </div>
+            <!-- Users -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="glass-card p-4 d-flex align-items-center">
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3 text-primary">
+                        <i class="fa-solid fa-users fs-3"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted fs-6 d-block">Registered Users</span>
+                        <h3 class="fw-bold text-dark m-0">{{ total_users }}</h3>
+                    </div>
+                </div>
+            </div>
+            <!-- Dishes -->
+            <div class="col-sm-6 col-lg-3">
+                <div class="glass-card p-4 d-flex align-items-center">
+                    <div class="bg-warning bg-opacity-10 p-3 rounded-3 me-3 text-warning">
+                        <i class="fa-solid fa-utensils fs-3"></i>
+                    </div>
+                    <div>
+                        <span class="text-muted fs-6 d-block">Active Dishes</span>
+                        <h3 class="fw-bold text-dark m-0">{{ total_food_items }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Area -->
+        <div class="row g-4 mb-5">
+            <!-- Line Chart: Sales History -->
+            <div class="col-lg-8">
+                <div class="glass-card p-4 p-lg-5 h-100">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-area text-danger me-2"></i>Sales Performance (Last 7 Days)</h4>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie Chart: Status Breakdown -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4 p-lg-5 h-100">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-pie text-danger me-2"></i>Order Statuses</h4>
+                    <div style="position: relative; height: 300px; display: flex; align-items: center; justify-content: center;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Selling Items Table -->
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="glass-card p-4 p-lg-5">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-fire text-danger me-2"></i>Most Ordered Dishes</h4>
+                    
+                    {% if most_ordered %}
+                        <div class="table-responsive">
+                            <table class="table align-middle text-dark">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Rank</th>
+                                        <th>Dish Name</th>
+                                        <th>Quantity Sold</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in most_ordered %}
+                                        <tr>
+                                            <td class="ps-4 fw-bold">#{{ forloop.counter }}</td>
+                                            <td class="fw-semibold">{{ item.dish_name }}</td>
+                                            <td><span class="badge bg-danger px-3 py-2 fs-6">{{ item.total_qty }} items sold</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted m-0">No sales data available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart rendering logic -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const labelColor = isDark ? '#94a3b8' : '#475569';
+        const gridColor = isDark ? '#1f2937' : '#f1f5f9';
+
+        // 1. Sales Trend Line Chart
+        const ctxSales = document.getElementById('salesChart').getContext('2d');
+        new Chart(ctxSales, {
+            type: 'line',
+            data: {
+                labels: {{ sales_chart_labels|safe }},
+                datasets: [{
+                    label: 'Sales Revenue ($)',
+                    data: {{ sales_chart_data|safe }},
+                    borderColor: '#ff4757',
+                    backgroundColor: 'rgba(255, 71, 87, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#ff4757',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: gridColor },
+                        ticks: { color: labelColor }
+                    },
+                    y: {
+                        grid: { color: gridColor },
+                        ticks: { color: labelColor }
+                    }
+                }
+            }
+        });
+
+        // 2. Order Status distribution Pie Chart
+        const ctxStatus = document.getElementById('statusChart').getContext('2d');
+        new Chart(ctxStatus, {
+            type: 'doughnut',
+            data: {
+                labels: {{ status_labels|safe }},
+                datasets: [{
+                    data: {{ status_values|safe }},
+                    backgroundColor: ['#e2e8f0', '#38bdf8', '#4ade80', '#f87171'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: labelColor }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

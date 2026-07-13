@@ -14,6 +14,7 @@ class FoodForm(forms.ModelForm):
         model = food
 
         fields = [
+            'category',
             'dish',
             'price',
             'description',
@@ -21,6 +22,10 @@ class FoodForm(forms.ModelForm):
         ]
 
         widgets = {
+
+            'category': forms.Select(
+                attrs={'class': 'form-select'}
+            ),
 
             'dish': forms.TextInput(
                 attrs={'class': 'form-control'}

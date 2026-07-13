@@ -1,15 +1,22 @@
 {% extends 'food/base.html' %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    {%block body%}
-     <h3>you have been logged out </h3>
-     <a href="{% url 'login' %}">Login again</a>
-    {%endblock%}
-</body>
-</html>
+
+{% block body %}
+<div class="container py-5 animate-fade-in text-dark">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5 text-center">
+            <div class="glass-card p-4 p-lg-5">
+                <i class="fa-solid fa-circle-check text-success fs-1 mb-3"></i>
+                <h2 class="fw-bold text-dark mb-2">Logged Out</h2>
+                <p class="text-muted-custom mb-4">You have been successfully logged out of your session. Thank you for visiting FoodExpress!</p>
+                
+                <a href="{% url 'login' %}" class="btn btn-accent w-100 py-3 rounded-3 mb-2">
+                    Login Again
+                </a>
+                <a href="{% url 'food:Food_List' %}" class="btn btn-outline-secondary w-100 py-3 rounded-3">
+                    Back to Menu Catalog
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

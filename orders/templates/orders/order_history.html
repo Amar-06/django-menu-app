@@ -1,0 +1,67 @@
+{% extends 'food/base.html' %}
+
+{% block body %}
+<div class="container py-5 animate-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <h1 class="fw-bold m-0"><i class="fa-solid fa-clock-rotate-left text-danger me-2"></i>Order History</h1>
+        <a href="{% url 'orders:export_orders_excel' %}" class="btn btn-outline-success">
+            <i class="fa-solid fa-file-excel me-2"></i>Export to Excel
+        </a>
+    </div>
+
+    {% if orders %}
+        <div class="glass-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle m-0 text-dark">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Order ID</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Phone</th>
+                            <th>Shipping Address</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-primary">
+                        {% for order in orders %}
+                            <tr>
+                                <td class="ps-4 fw-bold">#{{ order.id }}</td>
+                                <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 fw-semibold
+                                        {% if order.status == 'pending' %}bg-warning text-dark
+                                        {% elif order.status == 'preparing' %}bg-info text-dark
+                                        {% elif order.status == 'delivered' %}bg-success text-white
+                                        {% else %}bg-danger text-white{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="fw-bold text-danger">${{ order.total_amount }}</td>
+                                <td>{{ order.phone_number }}</td>
+                                <td class="text-truncate" style="max-width: 200px;" title="{{ order.shipping_address }}">{{ order.shipping_address }}</td>
+                                <td class="text-end pe-4">
+                                    <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-sm btn-outline-secondary me-2">
+                                        <i class="fa-solid fa-eye me-1"></i>View Details
+                                    </a>
+                                    <a href="{% url 'orders:generate_invoice_pdf' order.id %}" class="btn btn-sm btn-accent">
+                                        <i class="fa-solid fa-file-pdf me-1"></i>Invoice
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="glass-card p-5 text-center">
+            <i class="fa-solid fa-receipt fs-1 text-muted mb-3"></i>
+            <h3 class="fw-bold">No orders found</h3>
+            <p class="text-muted-custom mb-4">You haven't placed any orders yet.</p>
+            <a href="{% url 'food:Food_List' %}" class="btn btn-accent px-4 py-2">Go to Menu</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

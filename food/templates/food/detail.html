@@ -1,175 +1,186 @@
 {% extends 'food/base.html' %}
 
 {% block body %}
-
-<div class="container mt-5">
-
-    <div class="card shadow-lg border-0 rounded-4 p-4">
-
-        <div class="row g-4">
-
-            <!-- Food Image -->
-            <div class="col-md-5 text-center">
-
-                <img src="{{ food_details.image }}"
-                     class="img-fluid rounded-4 shadow"
-                     style="width:100%;
-                            max-height:450px;
-                            object-fit:cover;">
-
+<div class="container py-5 animate-fade-in">
+    <div class="glass-card p-4 p-lg-5 mb-5">
+        <div class="row g-5">
+            <!-- Left Side: Food Image -->
+            <div class="col-lg-5 text-center">
+                <div class="rounded-4 overflow-hidden shadow-lg border border-secondary border-opacity-10" style="height: 380px; background-color: #f1f5f9;">
+                    <img src="{{ food_details.image }}" alt="{{ food_details.dish }}" class="w-100 h-100" style="object-fit: cover;">
+                </div>
             </div>
 
-            <!-- Food Details -->
-            <div class="col-md-7">
+            <!-- Right Side: Details -->
+            <div class="col-lg-7 d-flex flex-column justify-content-between">
+                <div>
+                    <!-- Category Badge & Availability -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 fw-semibold">
+                            {{ food_details.category.name|default:"Uncategorized" }}
+                        </span>
+                        {% if food_details.is_available %}
+                            <span class="text-success fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>In Stock</span>
+                        {% else %}
+                            <span class="text-danger fw-semibold"><i class="fa-solid fa-circle-xmark me-1"></i>Out of Stock</span>
+                        {% endif %}
+                    </div>
 
-                <h1 class="fw-bold text-dark">
-                    {{ food_details.dish }}
-                </h1>
+                    <!-- Title -->
+                    <h1 class="display-5 fw-bold mb-2">{{ food_details.dish }}</h1>
+                    
+                    <!-- Ratings Summary -->
+                    <div class="mb-4 text-warning fs-5">
+                        {% if average_rating > 0 %}
+                            <i class="fa-solid fa-star"></i>
+                            <span class="text-dark fw-bold ms-1">{{ average_rating }}</span>
+                            <span class="text-muted ms-1">({{ reviews.count }} review{% if reviews.count != 1 %}s{% endif %})</span>
+                        {% else %}
+                            <i class="fa-regular fa-star text-muted"></i>
+                            <span class="text-muted ms-1">No reviews yet</span>
+                        {% endif %}
+                    </div>
 
-                <hr>
+                    <!-- Price -->
+                    <div class="mb-4">
+                        <span class="text-muted fs-6 d-block">Price</span>
+                        <span class="display-6 fw-bold text-danger">${{ food_details.price }}</span>
+                    </div>
 
-                <span class="badge bg-success fs-6 mb-3">
-                    ₹ {{ food_details.price }}
-                </span>
+                    <!-- Description -->
+                    <h5 class="fw-bold mb-2"><i class="fa-solid fa-align-left text-danger me-2"></i>Description</h5>
+                    <p class="text-muted-custom fs-5 leading-relaxed mb-4">
+                        {{ food_details.description }}
+                    </p>
 
-                <h4 class="text-secondary mt-3">
-                    Description
-                </h4>
+                    <!-- Vendor details -->
+                    <div class="mb-4 p-3 bg-light rounded-3 bg-opacity-50">
+                        <span class="text-muted fs-6 d-block mb-1">Prepared and posted by</span>
+                        <div class="d-flex align-items-center">
+                            <i class="fa-solid fa-user-circle fs-3 text-secondary me-2"></i>
+                            <span class="fw-semibold">{{ food_details.user_name.username }}</span>
+                        </div>
+                    </div>
+                </div>
 
-                <p class="lead">
-                    {{ food_details.description }}
-                </p>
-
+                <!-- Action Triggers -->
                 <div class="mt-4">
-                    <h6 class="text-muted">
-                        Posted by
-                    </h6>
+                    <div class="d-flex flex-wrap gap-3">
+                        {% if food_details.is_available %}
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'orders:add_to_cart' food_details.id %}" class="btn btn-accent px-5 py-3 rounded-3 fs-5 flex-grow-1 flex-md-grow-0">
+                                    <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                                </a>
+                            {% else %}
+                                <a href="{% url 'login' %}" class="btn btn-accent px-5 py-3 rounded-3 fs-5 flex-grow-1 flex-md-grow-0">
+                                    <i class="fa-solid fa-cart-plus me-2"></i>Add to Cart
+                                </a>
+                            {% endif %}
+                        {% endif %}
 
-                    <span class="badge bg-primary p-2">
-                        {{ food_details.user_name }}
-                    </span>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'food:toggle_wishlist' food_details.id %}" class="btn btn-outline-accent px-4 py-3 rounded-3 fs-5">
+                                {% if in_wishlist %}
+                                    <i class="fa-solid fa-heart me-2"></i>Wishlisted
+                                {% else %}
+                                    <i class="fa-regular fa-heart me-2"></i>Add to Wishlist
+                                {% endif %}
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Edit / Delete (Owner or Admin Only) -->
+                    {% if user.is_authenticated and user == food_details.user_name or user.is_staff or user.profile.role == 'admin' %}
+                        <div class="d-flex gap-2 mt-4 pt-3 border-top border-secondary border-opacity-10">
+                            <a href="{% url 'food:update_food' food_details.id %}" class="btn btn-warning px-4 py-2 rounded-3 text-dark font-semibold">
+                                <i class="fa-solid fa-edit me-1"></i>Edit Item
+                            </a>
+                            <a href="{% url 'food:delete_food' food_details.id %}" class="btn btn-danger px-4 py-2 rounded-3">
+                                <i class="fa-solid fa-trash me-1"></i>Delete Item
+                            </a>
+                        </div>
+                    {% endif %}
                 </div>
-
-                <!-- Buttons -->
-                <div class="mt-5">
-
-                    <a href="{% url 'food:update_food' food_details.id %}"
-                       class="btn btn-warning me-3 px-4">
-                        ✏️ Update
-                    </a>
-
-                    <a href="{% url 'food:delete_food' food_details.id %}"
-                       class="btn btn-danger px-4">
-                        🗑 Delete
-                    </a>
-
-                </div>
-
             </div>
-
         </div>
-
     </div>
 
-</div>
-
-{% endblock %}
-
-<!--
-
-<br><br><br>
-
-<div class="container">
-
-    <div class="row">
-
-        <div class="col-md-6">
-
-            <img src="{{ food_details.image }}"
-                 class="card"
-                 style="width:400px;
-                        height:400px;
-                        object-fit:cover;">
-
-        </div>
-
-        <div class="col-md-6">
-
-            <h1>{{ food_details.dish }}</h1>
-
+    <!-- Reviews and Ratings Section -->
+    <div class="row g-5">
+        <!-- Review List -->
+        <div class="col-lg-7">
+            <h3 class="fw-bold mb-4"><i class="fa-solid fa-comments text-danger me-2"></i>Customer Reviews</h3>
             
-
-            <br><br>
-
-            <h3>
-                Dish Description:
-                <br><br>
-                {{ food_details.description }}
-            </h3>
-
-            <h4>$ {{ food_details.price }}</h4>
-
-            <h5>posted by : {{food_details.user_name}} </h5>
-
+            {% for review in reviews %}
+                <div class="glass-card p-4 mb-3 border-0 border-start border-4 border-danger shadow-sm">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="d-flex align-items-center">
+                            <i class="fa-solid fa-user text-secondary me-2 bg-light p-2 rounded-circle"></i>
+                            <div>
+                                <span class="fw-bold d-block">{{ review.user.username }}</span>
+                                <small class="text-muted">{{ review.created_at|date:"F d, Y" }}</small>
+                            </div>
+                        </div>
+                        <div class="text-warning">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= review.rating %}
+                                    <i class="fa-solid fa-star"></i>
+                                {% else %}
+                                    <i class="fa-regular fa-star text-muted"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <p class="text-muted-custom m-0">{{ review.comment }}</p>
+                </div>
+            {% empty %}
+                <div class="glass-card p-4 text-center">
+                    <p class="text-muted m-0">No reviews yet. Be the first to share your experience!</p>
+                </div>
+            {% endfor %}
         </div>
 
-        <div class="col-md-6">
-
-            <br><br>
-
-            <a href="{% url 'food:update_food' food_details.id %}"
-               class="btn btn-success">
-               Update
-            </a>
-
-            <a href="{% url 'food:delete_food' food_details.id %}"
-               class="btn btn-danger">
-               Delete
-            </a>
-
+        <!-- Add Review Form -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 p-lg-5">
+                <h3 class="fw-bold mb-4"><i class="fa-solid fa-pen-fancy text-danger me-2"></i>Write a Review</h3>
+                
+                {% if user.is_authenticated %}
+                    <form method="POST" action="{% url 'food:add_review' food_details.id %}">
+                        {% csrf_token %}
+                        <!-- Star Selection Inputs -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Rating</label>
+                            <div class="star-rating">
+                                <input type="radio" id="star5" name="rating" value="5" required>
+                                <label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" id="star4" name="rating" value="4">
+                                <label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" id="star3" name="rating" value="3">
+                                <label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" id="star2" name="rating" value="2">
+                                <label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" id="star1" name="rating" value="1">
+                                <label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+                            </div>
+                        </div>
+                        
+                        <!-- Review Text Area -->
+                        <div class="mb-4">
+                            <label for="comment" class="form-label fw-semibold">Your Review</label>
+                            <textarea id="comment" name="comment" rows="4" class="form-control" placeholder="Describe your experience with this food item..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-accent w-100 py-3 rounded-3">Submit Review</button>
+                    </form>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted-custom mb-3">Please log in to submit a review.</p>
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-accent px-4 py-2">Login Now</a>
+                    </div>
+                {% endif %}
+            </div>
         </div>
-
     </div>
-
 </div>
-
--->
-<!-- 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    block body %
-    <br><br><br>
-    <div class="container">
-    <div class="row">
-        <div class="col-md-6">
-            <img src="{{food_details.image}}" class="card" style="width:400px; height:400px; object-fit:cover;" >
-        </div>
-        <div class="col-md-6">
-            <h1 style="color: rgb(10, 9, 7);">{{object.dish}}</h1>
-            <h2 style="color: rgb(65, 4, 21);">Food Details</h2>
-            <br><br>
-            <h3 style="color:  rgb(220, 123, 4);">dish description:<br> {{object.description}}</h3>
-            <h4 >$ {{object.price}}</h4>
-        </div>
-        
-         <div class="col-md-6">
-            <br><br>
-            <a href="{% url 'food:update_food' food_details.dish %}" class="btn btn-success">Update</a>
-             <a href="{% url 'food:delete_food' food_details.dish %}" class="btn btn-success">delete</a>
-        </div>
-
-    </div>
-    </div>
-    % endblock %
-    
-    
-       
-    
-</body>
-</html> -->
+{% endblock %}

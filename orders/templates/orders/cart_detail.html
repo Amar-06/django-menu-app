@@ -1,0 +1,86 @@
+{% extends 'food/base.html' %}
+
+{% block body %}
+<div class="container py-5 animate-fade-in">
+    <h1 class="fw-bold mb-4"><i class="fa-solid fa-cart-shopping text-danger me-2"></i>Your Shopping Cart</h1>
+
+    <div class="row g-4">
+        <!-- Cart Items List -->
+        <div class="col-lg-8">
+            {% for item in cart.items.all %}
+                <div class="glass-card p-4 mb-3">
+                    <div class="row g-3 align-items-center">
+                        <!-- Image -->
+                        <div class="col-md-2 col-4">
+                            <img src="{{ item.food_item.image }}" alt="{{ item.food_item.dish }}" class="img-fluid rounded-3" style="width: 80px; height: 80px; object-fit: cover;">
+                        </div>
+                        
+                        <!-- Details -->
+                        <div class="col-md-5 col-8">
+                            <span class="badge bg-secondary mb-1">{{ item.food_item.category.name }}</span>
+                            <h4 class="fw-bold m-0">{{ item.food_item.dish }}</h4>
+                            <span class="text-danger fw-semibold">${{ item.food_item.price }} each</span>
+                        </div>
+                        
+                        <!-- Quantity Updater -->
+                        <div class="col-md-3 col-8">
+                            <form method="POST" action="{% url 'orders:update_cart_quantity' item.id %}" class="d-flex align-items-center gap-2">
+                                {% csrf_token %}
+                                <label for="qty-{{ item.id }}" class="visually-hidden">Quantity</label>
+                                <input type="number" id="qty-{{ item.id }}" name="quantity" value="{{ item.quantity }}" min="1" max="20" class="form-control text-center py-2" style="width: 70px;">
+                                <button type="submit" class="btn btn-outline-secondary py-2" title="Update Quantity">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <!-- Remove button & item total -->
+                        <div class="col-md-2 col-4 text-end">
+                            <div class="fw-bold fs-5 text-danger mb-2">${{ item.total_price }}</div>
+                            <a href="{% url 'orders:remove_from_cart' item.id %}" class="text-muted hover-danger" title="Remove Item">
+                                <i class="fa-solid fa-trash-can fs-5 text-danger"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="glass-card p-5 text-center">
+                    <i class="fa-solid fa-cart-arrow-down fs-1 text-muted mb-3"></i>
+                    <h3 class="fw-bold">Your cart is empty</h3>
+                    <p class="text-muted-custom mb-4">You haven't added any delicious food items to your cart yet.</p>
+                    <a href="{% url 'food:Food_List' %}" class="btn btn-accent px-4 py-2">Go to Menu</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Order Summary Card -->
+        {% if cart.items.exists %}
+            <div class="col-lg-4">
+                <div class="glass-card p-4 p-lg-5">
+                    <h3 class="fw-bold mb-4">Summary</h3>
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Total Items</span>
+                        <span class="fw-semibold">{{ cart.items_count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="text-muted">Delivery Charges</span>
+                        <span class="text-success fw-semibold">FREE</span>
+                    </div>
+                    
+                    <hr class="border-secondary opacity-15 mb-4">
+                    
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Grand Total</span>
+                        <span class="fs-4 fw-bold text-danger">${{ cart.total_price }}</span>
+                    </div>
+                    
+                    <a href="{% url 'orders:checkout' %}" class="btn btn-accent w-100 py-3 fs-5 rounded-3">
+                        Proceed to Checkout <i class="fa-solid fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

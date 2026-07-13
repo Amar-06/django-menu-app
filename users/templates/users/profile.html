@@ -1,15 +1,80 @@
-{%extends 'food/base.html'%}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    {%block body%}
-    <h3>Welcome, {{user.username}} </h3>
-    <img  width="100px" height="100px" src="{{ user.profile.image.url }}">
-    {%endblock%}
-</body>
-</html>
+{% extends 'food/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block body %}
+<div class="container py-5 animate-fade-in text-dark">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="glass-card p-4 p-lg-5">
+                <div class="row g-4">
+                    <!-- Profile Card Left -->
+                    <div class="col-md-4 text-center border-end border-secondary border-opacity-10 pe-md-4">
+                        <div class="position-relative d-inline-block mb-3">
+                            <img src="{{ user.profile.image.url }}" alt="{{ user.username }}" class="rounded-circle border border-4 border-danger shadow-lg" style="width: 140px; height: 140px; object-fit: cover;">
+                        </div>
+                        <h3 class="fw-bold mb-1 text-dark">{{ user.username }}</h3>
+                        <p class="text-muted-custom mb-3">{{ user.email }}</p>
+                        
+                        <!-- Role & Verification Badges -->
+                        <div class="d-flex flex-column gap-2 align-items-center mb-4">
+                            <span class="badge bg-danger rounded-pill px-3 py-2 text-capitalize">
+                                Role: {{ user.profile.get_role_display|default:"Customer" }}
+                            </span>
+                            
+                            {% if user.profile.is_verified %}
+                                <span class="badge bg-success rounded-pill px-3 py-2">
+                                    <i class="fa-solid fa-circle-check me-1"></i>Email Verified
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                                    <i class="fa-solid fa-circle-exclamation me-1"></i>Email Unverified
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <hr class="border-secondary opacity-15">
+                        <div class="text-start mt-3">
+                            <small class="text-muted d-block">Account Joined</small>
+                            <span class="fw-semibold text-primary">{{ user.date_joined|date:"F d, Y" }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Profile Form Right -->
+                    <div class="col-md-8 ps-md-4">
+                        <h2 class="fw-bold mb-4">Edit Profile Settings</h2>
+                        
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <h5 class="fw-bold text-danger mb-3"><i class="fa-solid fa-user-pen me-2"></i>Personal Info</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ u_form.first_name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {{ u_form.last_name|as_crispy_field }}
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                {{ u_form.email|as_crispy_field }}
+                            </div>
+                            
+                            <h5 class="fw-bold text-danger mt-4 mb-3"><i class="fa-solid fa-location-dot me-2"></i>Additional Info</h5>
+                            <div class="mb-3">
+                                {{ p_form.location|as_crispy_field }}
+                            </div>
+                            <div class="mb-4">
+                                {{ p_form.image|as_crispy_field }}
+                            </div>
+                            
+                            <button type="submit" class="btn btn-accent w-100 py-3 rounded-3 mt-2">
+                                Save Updates
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
